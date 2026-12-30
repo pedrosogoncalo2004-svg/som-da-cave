@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Som da Cave</title>
+<meta name="description" content="Adivinha músicas do underground português em 6 tentativas, sozinho ou em sala com os amigos.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23ff4b1f'/><circle cx='16' cy='16' r='5' fill='%2317110e'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Permanent+Marker&display=swap">
+<style>
+:root{color-scheme:light;--o:#ff4b1f;--k:#17110e;--w:#fff;--y:#ffd93b;--g:#0b7a3e;--m:#8a7c74}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}html{overflow-x:hidden}
+body{margin:0;background:var(--o);color:var(--k);font:500 16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(4vw,16px)}
+main{max-width:1160px;margin:auto;padding:8px max(4vw,16px) 40px}
+h1,h2{font-stretch:125%;font-weight:900;line-height:1;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(44px,9vw,104px)}h2{font-size:clamp(28px,4.5vw,46px)}
+p{margin:0;max-width:56ch}
+button,input,select{font:inherit;font-size:16px;color:inherit;min-height:48px;border-radius:10px;border:2px solid var(--k);background:var(--w);padding:0 16px}
+button{cursor:pointer;font-weight:800;background:var(--k);color:var(--w)}
+button.b{background:var(--w);color:var(--k)}button.y{background:var(--y);color:var(--k)}
+button:disabled{opacity:.45;cursor:default}
+button.logo{background:none;border:0;padding:0;color:var(--k);font:900 20px Archivo,sans-serif;font-stretch:125%}
+:focus-visible{outline:3px solid var(--w);outline-offset:3px}
+a{color:inherit}label{font-weight:700;display:grid;gap:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>.g{flex:1 1 140px}
+.stack{display:grid;gap:18px;align-content:start}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.card{background:var(--w);border-radius:18px;padding:clamp(16px,2.5vw,26px)}
+.disc{position:relative;width:min(100%,480px);aspect-ratio:1;margin:auto;border-radius:50%;border:0;padding:0;background:var(--k);color:var(--k);display:block}
+.disc>i{position:absolute;inset:5%;border-radius:50%;background:radial-gradient(circle,#fff0 0 21%,#0002 21.3% 22%,#fff0 22.5%),conic-gradient(from 20deg,#f4f4f2,#c9ccd0,#ffd9e6,#d6f0ff,#f7f7f5,#bfc3c8,#eef7c9,#dcd9ff,#f4f4f2,#c4c7cb,#f4f4f2);background-size:cover;background-position:center}
+.disc>i::after{content:"";position:absolute;inset:40%;border-radius:50%;background:var(--o);border:clamp(7px,1.4vw,13px) solid #e9e9e6}
+.disc b{position:absolute;left:12%;right:12%;top:17%;text-align:center;font:400 clamp(20px,3.6vw,36px)/1.05 "Permanent Marker",cursive;transform:rotate(-5deg);pointer-events:none}
+.disc em{position:absolute;left:14%;right:14%;bottom:17%;text-align:center;font:400 clamp(16px,2.4vw,24px)/1.1 "Permanent Marker",cursive;transform:rotate(-3deg);pointer-events:none}
+.disc svg{position:absolute;inset:0;width:100%;height:100%}
+.disc.on>i{animation:s 1.6s linear infinite}@keyframes s{to{transform:rotate(1turn)}}
+.disc.cov b,.disc.cov em{display:none}
+.home .disc{width:min(118%,620px);margin-right:-18%;transform:rotate(8deg)}
+.tries{display:grid;gap:6px;list-style:none;margin:0;padding:0}
+.tries li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center;min-height:40px;border-radius:8px;padding:6px 12px;background:#f3efec;color:var(--m)}
+.tries li span:first-child{font-weight:800;font-variant-numeric:tabular-nums}
+.tries .now{background:var(--k);color:var(--w)}.tries .no{color:var(--k)}.tries .no span+span{text-decoration:line-through}.tries .art{background:var(--y);color:var(--k)}.tries .ok{background:var(--g);color:var(--w)}
+.guess{position:relative;display:grid;gap:10px}
+.guess input{width:100%}
+#opts{position:absolute;bottom:calc(100% + 6px);left:0;right:0;z-index:5;margin:0;padding:6px;list-style:none;background:var(--w);border:2px solid var(--k);border-radius:12px;max-height:300px;overflow:auto;box-shadow:0 10px 0 #17110e22}
+#opts li{padding:9px 10px;border-radius:7px;cursor:pointer;line-height:1.25}#opts li small{display:block;color:#665850;font-size:14px}
+#opts li[aria-selected=true],#opts li:hover{background:var(--y)}
+.pl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pl li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 14px;border-radius:9px;background:#f3efec;font-weight:700}
+.pl li.me{background:var(--y)}.pl li.off{opacity:.45}.pl span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}.pl span:first-child{overflow-wrap:anywhere}
+.code{font:400 clamp(48px,10vw,92px)/1 "Permanent Marker",cursive;letter-spacing:.06em}
+#clock{font-weight:900;font-size:22px;font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--k);color:var(--w);padding:12px 18px;border-radius:10px;z-index:9;width:max-content;max-width:92vw;border:2px solid var(--w)}
+footer{padding:0 max(4vw,16px) 28px;max-width:1160px;margin:auto;font-size:14px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.play .disc{width:min(62vw,300px)}.home .disc{width:86vw;margin:0 -22vw -26vw auto;order:2}.home{overflow:clip;margin-right:calc(-1*max(4vw,16px));padding-right:max(4vw,16px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><button class="logo" id="home">Som da Cave</button><strong id="top"></strong></header>
+<main id="app"></main>
+<footer>Pré-escutas de 30 segundos fornecidas pelo Deezer. Os direitos das músicas são dos respetivos autores.</footer>
+<div id="toast" role="status" hidden></div>
+<script src="musicas.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+/* ---------- base ---------- */
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9$]+/g,' ').trim();
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('cave-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('cave-'+k,JSON.stringify(v))}catch{}}};
+const SONGS=window.LISTA.trim().split('\n').flatMap(l=>{const[a,...t]=l.split('~');return t.map(x=>{const i=x.indexOf(' '),title=x.slice(i+1);return{id:+x.slice(0,i),title,artist:a,key:norm(title+' '+a)}})});
+const byId=new Map(SONGS.map(s=>[s.id,s]));
+const LIM=[.2,.5,1,2,8,15], LBL=['0,2 s','0,5 s','1 s','2 s','8 s','15 s'], PTS=[1000,800,650,500,350,200];
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,4000)};
+
+/* ---------- áudio ---------- */
+let ctx,src,endT;
+const unlock=()=>{ctx??=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')ctx.resume()};
+addEventListener('pointerdown',unlock);addEventListener('keydown',unlock);
+const jsonp=url=>new Promise((ok,no)=>{const n='dz'+Math.random().toString(36).slice(2),s=document.createElement('script'),end=()=>{clearTimeout(t);s.remove();window[n]=()=>{}},t=setTimeout(()=>{end();no(Error('tempo'))},9000);window[n]=d=>{end();d.error?no(Error('api')):ok(d)};s.onerror=()=>{end();no(Error('rede'))};s.src=url+'?output=jsonp&callback='+n;document.head.append(s)});
+async function load(id){
+  const d=await jsonp('https://api.deezer.com/track/'+id);
+  if(!d.preview)throw Error('sem áudio');
+  const r=await fetch(d.preview);if(!r.ok)throw Error('áudio');
+  const raw=await r.arrayBuffer();unlock();
+  return{buf:await ctx.decodeAudioData(raw),cover:d.album?.cover_big||''};
+}
+function stop(){clearTimeout(endT);try{src?.stop()}catch{}src=null;$('.play .disc')?.classList.remove('on')}
+async function play(sec){
+  if(!G?.buf)return;stop();unlock();await ctx.resume();
+  const g=ctx.createGain(),t=ctx.currentTime+.03;src=ctx.createBufferSource();src.buffer=G.buf;src.connect(g).connect(ctx.destination);
+  g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+sec-.01);g.gain.linearRampToValueAtTime(0,t+sec);
+  src.start(t,0,sec);$('.play .disc')?.classList.add('on');endT=setTimeout(stop,sec*1000+60);
+}
+
+/* ---------- ecrã de jogo ---------- */
+let G=null;
+const arc=i=>{const p=a=>[50+48.7*Math.sin(a),50-48.7*Math.cos(a)],a=i*Math.PI/3+.04,b=(i+1)*Math.PI/3-.04,[x,y]=p(a),[u,v]=p(b);return`<path d="M${x} ${y}A48.7 48.7 0 0 1 ${u} ${v}" fill="none" stroke-width="2.2"/>`};
+const disc=(b,e)=>`<button class="disc" id="disc" aria-label="Ouvir excerto"><i></i><b>${b}</b><em>${e}</em><svg viewBox="0 0 100 100" aria-hidden="true">${LIM.map((_,i)=>arc(i)).join('')}</svg></button>`;
+function start(id,opt={}){
+  stop();const me=G={song:byId.get(id),tries:[],done:false,ok:false,...opt};
+  app.innerHTML=`<div class="two play">${disc('faixa ???','a carregar…')}<div class="card stack"><ol class="tries" id="tries"></ol>
+  <div class="guess" id="guess"><ul id="opts" role="listbox" hidden></ul><input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="opts" aria-label="Escreve a música ou o artista" placeholder="Escreve a música ou o artista"><div class="row"><button class="g y" id="listen">Ouvir</button><button class="g b" id="skip">Passar</button></div></div>
+  <div class="stack" id="after" hidden></div><ul class="pl" id="board"></ul></div></div>`;
+  $('#disc').onclick=$('#listen').onclick=()=>me.fail?go():play(me.done?29:LIM[me.tries.length]);
+  $('#skip').onclick=()=>attempt(null);search();draw();
+  const go=async()=>{me.fail=false;draw();try{const r=opt.pre||await load(id);me.buf=r.buf;me.cover=r.cover}catch{me.fail=true;toast('A música não carregou. Toca no disco para tentar outra vez.')}if(G===me)draw()};go();
+}
+function search(){
+  const q=$('#q'),o=$('#opts');let hits=[],sel=0;
+  const show=()=>{o.hidden=!hits.length;q.setAttribute('aria-expanded',!!hits.length);o.innerHTML=hits.map((s,i)=>`<li role="option" data-i="${i}" aria-selected="${i===sel}">${esc(s.title)}<small>${esc(s.artist)}</small></li>`).join('');o.children[sel]?.scrollIntoView({block:'nearest'})};
+  const choose=s=>{q.value='';hits=[];show();attempt(s)};
+  q.oninput=()=>{const w=norm(q.value).split(' ').filter(Boolean),f=norm(q.value);sel=0;hits=w.length?SONGS.filter(s=>w.every(x=>s.key.includes(x))).sort((a,b)=>b.key.startsWith(f)-a.key.startsWith(f)).slice(0,40):[];show()};
+  q.onkeydown=e=>{if(!hits.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;show()}else if(e.key==='Enter'){e.preventDefault();choose(hits[sel])}else if(e.key==='Escape'){hits=[];show()}};
+  o.onpointerdown=e=>e.preventDefault();
+  o.onclick=e=>{const l=e.target.closest('li');if(l)choose(hits[l.dataset.i])};
+  q.onblur=()=>setTimeout(()=>{o.hidden=true},150);q.onfocus=()=>{if(hits.length)o.hidden=false};
+}
+function attempt(s){
+  if(!G||G.done||!G.buf)return;
+  const T=G.song,ok=s&&(s.id===T.id||s.key===T.key),A=T.artist.split(', ').map(norm);
+  const kind=ok?'ok':s&&s.artist.split(', ').some(a=>A.includes(norm(a)))?'art':'no';
+  G.tries.push({kind,text:s?s.title+' · '+s.artist:'Passaste'});
+  if(ok||G.tries.length===6){G.done=true;G.ok=!!ok}
+  G.onTry?.(G);if(G.done&&!G.room)finish();else{draw();if(!G.done)play(LIM[G.tries.length])}
+}
+function draw(){
+  if(!G||!$('#tries'))return;const n=G.tries.length;
+  $('#tries').innerHTML=LIM.map((_,i)=>{const t=G.tries[i];return`<li class="${t?t.kind:i===n&&!G.done?'now':''}"><span>${LBL[i]}</span><span>${t?esc(t.text)+(t.kind==='art'?' (artista certo)':''):i===n&&!G.done?'A tua vez':''}</span></li>`}).join('');
+  document.querySelectorAll('.disc path').forEach((p,i)=>p.setAttribute('stroke',G.tries[i]?.kind==='ok'?'#29d17c':i<n?'#ffd93b':i===n&&!G.done?'#fff':'#5a4d46'));
+  $('#disc em').textContent=G.fail?'tentar de novo':G.buf?'toca para ouvir':'a carregar…';
+  $('#listen').textContent=G.fail?'Tentar de novo':G.buf?'Ouvir '+LBL[Math.min(n,5)]:'A carregar…';$('#listen').disabled=!G.buf&&!G.fail;$('#skip').disabled=!G.buf;
+  $('#guess').hidden=G.done;
+}
+function finish(){
+  G.done=true;draw();const s=G.song,a=$('#after');
+  if(G.cover){$('#disc>i').style.backgroundImage=`url("${encodeURI(G.cover)}")`;$('#disc').classList.add('cov')}
+  a.hidden=false;a.innerHTML=`<div><p>${G.ok?'Acertaste':'Era esta'}</p><h2>${esc(s.title)}</h2><p>${esc(s.artist)}</p></div><p><a href="https://open.spotify.com/search/${encodeURIComponent(s.title+' '+s.artist)}" target="_blank" rel="noopener">Procurar no Spotify</a></p><div class="row" id="act"></div>`;
+  play(29);G.onEnd?.(G);
+}
+
+/* ---------- a solo ---------- */
+const pick=ex=>{const p=SONGS.filter(s=>!ex.includes(s.id));return p[Math.random()*p.length|0]};
+function solo(){
+  leave();const seen=store.get('vistas',[]),s=pick(seen);store.set('vistas',[...seen,s.id].slice(-200));
+  const top=()=>{const r=store.get('seq',0);$('#top').textContent=`Sequência ${r} · Recorde ${store.get('rec',0)}`};top();
+  start(s.id,{onEnd(g){const r=g.ok?store.get('seq',0)+1:0;store.set('seq',r);store.set('rec',Math.max(r,store.get('rec',0)));top();$('#act').innerHTML='<button class="g y" id="next">Próxima música</button>';$('#next').onclick=solo;$('#next').focus({preventScroll:true})}});
+}
+
+/* ---------- salas (ligação direta entre browsers, via PeerJS) ---------- */
+let N=null; // {peer,host,code,name,id,conn | conns,players,cfg,...}
+const PRE='somdacave-';
+const roomCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
+function leave(){if(N){clearTimeout(N.t);clearInterval(N.tick);clearInterval(N.beat);const p=N.peer;N=null;p?.destroy()}stop();G=null;$('#top').textContent='';if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
+const newPeer=id=>window.PEER_OPTS?new Peer(id,window.PEER_OPTS):id?new Peer(id):new Peer();
+const ERR={'peer-unavailable':'Não encontrei essa sala. Confirma o código.','unavailable-id':'Código ocupado. Tenta criar outra vez.'};
+function netErr(e){if(!N)return;if(N.live&&e.type!=='peer-unavailable')return;toast(ERR[e.type]||'Não consegui ligar. Verifica a internet e tenta outra vez.');leave();home()}
+
+function hostRoom(name){
+  if(!window.Peer)return toast('As salas precisam de internet para funcionar.');
+  leave();const code=roomCode(),peer=newPeer(PRE+code),me=N={peer,host:true,code,name,id:'host',conns:new Map(),cfg:{rounds:10,secs:60},phase:'lobby',players:[{id:'host',name,score:0,on:true}]};
+  app.innerHTML='<h2>A abrir a sala…</h2>';
+  peer.on('open',()=>{if(N!==me||me.live)return;me.live=true;sync();me.beat=setInterval(()=>{for(const c of me.conns.values())if(c.open)c.send({t:'vivo'})},5000)});
+  peer.on('error',netErr);peer.on('disconnected',()=>{if(N===me&&!peer.destroyed)setTimeout(()=>{try{peer.reconnect()}catch{}},1500)});
+  peer.on('connection',c=>{
+    c.on('data',d=>{if(N===me&&d&&typeof d==='object')fromPlayer(c,d)});
+    c.on('close',()=>{const p=me.players.find(p=>p.id===c.peer);if(N!==me||!p)return;me.conns.delete(c.peer);p.on=false;if(me.phase==='lobby')me.players=me.players.filter(x=>x!==p);sync();allDone()});
+  });
+}
+function cast(m){if(!N)return;for(const c of N.conns.values())if(c.open)c.send(m);receive(m)}
+const sync=()=>cast({t:'sync',phase:N.phase,players:N.players,cfg:N.cfg,code:N.code});
+function fromPlayer(c,d){
+  if(d.t==='join'){
+    let name=String(d.name||'Jogador').trim().slice(0,16)||'Jogador';
+    if(N.players.length>=16&&!N.players.some(p=>!p.on&&p.name===name))return c.send({t:'full'});
+    let p=N.players.find(p=>!p.on&&p.name===name);
+    if(p){p.id=c.peer;p.on=true}else{const base=name;for(let i=2;N.players.some(p=>p.name===name);i++)name=base+' '+i;p={id:c.peer,name,score:0,on:true};N.players.push(p)}
+    p.fin=true;p.used=p.used||0;N.conns.set(c.peer,c);sync();
+  }else if(d.t==='try')scoreTry(c.peer,d);
+}
+function scoreTry(id,d){
+  const p=N?.players.find(p=>p.id===id);if(!p||N.phase!=='round'||d.r!==N.r||p.fin)return;
+  p.used=Math.min(6,Math.max(1,d.used|0));
+  if(d.ok){p.fin=p.ok=true;p.got=PTS[p.used-1]+(N.players.some(x=>x!==p&&x.ok)?0:100);p.score+=p.got}else if(p.used===6)p.fin=true;
+  sync();allDone();
+}
+function allDone(){if(N?.host&&N.phase==='round'&&N.players.every(p=>p.fin||!p.on))endRound()}
+async function nextRound(){
+  const me=N;if(me.busy)return;me.busy=true;me.used??=[];let s,pre;
+  for(let i=0;i<4&&!pre;i++){s=pick(me.used);me.used.push(s.id);try{pre=await load(s.id)}catch{}}
+  if(N!==me)return;me.busy=false;if(!pre)return toast('O Deezer não respondeu. Tenta outra vez daqui a pouco.');
+  me.r=(me.r||0)+1;me.phase='round';me.pre=pre;me.players.forEach(p=>Object.assign(p,{used:0,fin:false,ok:false,got:0}));
+  sync();cast({t:'round',r:me.r,id:s.id});clearTimeout(me.t);me.t=setTimeout(endRound,me.cfg.secs*1000+2500);
+}
+function endRound(){if(N?.phase!=='round')return;clearTimeout(N.t);N.phase='result';sync();cast({t:'end',r:N.r})}
+function hostNext(){if(N.r>=N.cfg.rounds){N.phase='final';sync()}else nextRound()}
+function again(){N.r=0;N.phase='lobby';N.players=N.players.filter(p=>p.on);N.players.forEach(p=>p.score=0);sync()}
+
+function joinRoom(code,name){
+  if(!window.Peer)return toast('As salas precisam de internet para funcionar.');
+  leave();const peer=newPeer(),me=N={peer,code,name,players:[],cfg:{}};
+  app.innerHTML='<h2>A entrar na sala…</h2>';peer.on('error',netErr);
+  const limit=setTimeout(()=>{if(N===me&&!me.live)netErr({})},15000);
+  peer.on('open',id=>{if(me.conn)return;me.id=id;let last=Date.now();const c=me.conn=peer.connect(PRE+code,{reliable:true});
+    c.on('open',()=>{me.live=true;clearTimeout(limit);c.send({t:'join',name});last=Date.now();me.beat=setInterval(()=>{if(Date.now()-last>40000)gone()},3000)});
+    const gone=()=>{if(N===me){toast('A ligação à sala terminou.');leave();home(code)}};
+    c.on('data',d=>{last=Date.now();if(N===me)receive(d)});
+    c.on('close',gone)});
+}
+function receive(m){
+  if(m.t==='full'){toast('A sala está cheia (máximo 16).');leave();return home()}
+  if(m.t==='sync'){const old=N.phase2;N.phase2=m.phase;N.players=m.players;N.cfg=m.cfg;if(m.phase==='lobby')lobby();else if(m.phase==='final'){if(old!=='final')final()}else if($('#board'))board();else if(!G)app.innerHTML='<div class="card stack"><h2>Ronda a decorrer</h2><p>Entras na próxima música.</p></div>';return}
+  if(m.t==='round'){
+    N.r=m.r;clearInterval(N.tick);const until=Date.now()+N.cfg.secs*1000,me=N;
+    if(!byId.has(m.id))return toast('Tens uma lista de músicas diferente da sala. Recarrega a página.');
+    $('#top').innerHTML=`Música ${m.r|0} de ${N.cfg.rounds|0} · <span id="clock"></span>`;
+    const tk=()=>{if($('#clock'))$('#clock').textContent=Math.max(0,Math.ceil((until-Date.now())/1000))+' s'};tk();N.tick=setInterval(tk,250);
+    start(m.id,{room:true,pre:N.host?N.pre:null,onTry(g){const d={t:'try',r:me.r,used:g.tries.length,ok:g.ok};me.host?scoreTry('host',d):me.conn.send(d)}});board();
+  }
+  if(m.t==='end'&&G){
+    clearInterval(N.tick);if($('#clock'))$('#clock').textContent='fim';finish();board();const last=N.r>=N.cfg.rounds;
+    $('#act').innerHTML=N.host?`<button class="g y" id="next">${last?'Ver resultado final':'Próxima música'}</button>`:'<p>À espera de quem criou a sala…</p>';
+    if(N.host)$('#next').onclick=e=>{e.target.disabled=true;hostNext();setTimeout(()=>{if(e.target.isConnected)e.target.disabled=false},9000)};
+  }
+}
+const rank=()=>[...N.players].sort((a,b)=>b.score-a.score);
+const li=(p,r)=>`<li class="${p.id===N.id?'me ':''}${p.on?'':'off'}"><span>${esc(p.name)}</span><span>${r}</span></li>`;
+function board(){const b=$('#board');if(!b)return;const end=N.phase2==='result';b.innerHTML=rank().map(p=>li(p,`${end?(p.got?'+'+(p.got|0)+' · ':'')+(p.score|0)+' pts':p.ok?'acertou':p.fin?'terminou':'tentativa '+((p.used|0)+1)}`)).join('')}
+function lobby(){
+  stop();G=null;$('#top').textContent='';const web=location.protocol.startsWith('http'),link=location.href.split('#')[0]+'#'+N.code,c=N.cfg;
+  const opt=(id,vals,v,u)=>`<select id="${id}">${vals.map(x=>`<option value="${x}" ${x===v?'selected':''}>${x} ${u}</option>`).join('')}</select>`;
+  app.innerHTML=`<div class="two"><div class="stack"><h2>Código da sala</h2><div class="code">${esc(N.code)}</div><p>${web?'Partilha o link ou o código. Cada pessoa joga no seu telemóvel ou computador.':'Quem tiver o site aberto entra com este código.'}</p>${web?'<div class="row"><button class="b" id="copy">Copiar link</button></div>':''}</div>
+  <div class="card stack"><h2>${N.players.length===1?'1 jogador':N.players.length+' jogadores'}</h2><ul class="pl">${N.players.map(p=>li(p,p.id==='host'?'criou a sala':'')).join('')}</ul>
+  ${N.host?`<div class="row"><label class="g">Músicas${opt('rn',[5,10,15,20],c.rounds,'')}</label><label class="g">Tempo${opt('sc',[30,45,60,90],c.secs,'segundos')}</label></div><button class="y" id="go">Começar</button>`:`<p>${c.rounds|0} músicas, ${c.secs|0} segundos cada. À espera que comecem…</p>`}</div></div>`;
+  if(web)$('#copy').onclick=()=>navigator.clipboard.writeText(link).then(()=>toast('Link copiado.'),()=>toast(link));
+  if(N.host){$('#rn').onchange=e=>{c.rounds=+e.target.value;sync()};$('#sc').onchange=e=>{c.secs=+e.target.value;sync()};$('#go').onclick=async e=>{e.target.disabled=true;e.target.textContent='A preparar…';await nextRound();if(e.target.isConnected){e.target.disabled=false;e.target.textContent='Começar'}}}
+}
+function final(){
+  stop();G=null;$('#top').textContent='';const r=rank(),w=r.filter(p=>p.score===r[0].score);
+  app.innerHTML=`<div class="stack"><p>Resultado final</p><h1>${w.length>1?'Empate':esc(w[0].name)}</h1><div class="card stack"><ul class="pl">${r.map(p=>li(p,(p.score|0)+' pts')).join('')}</ul>${N.host?'<button class="y" id="ag">Jogar outra vez</button>':'<p>À espera de quem criou a sala…</p>'}</div></div>`;
+  if(N.host)$('#ag').onclick=again;
+}
+
+/* ---------- início ---------- */
+function home(code=''){
+  app.innerHTML=`<div class="two home"><div class="stack"><h1>Som da Cave</h1><p>${SONGS.length} músicas do underground português. Começas com 0,2 segundos e tens seis tentativas para acertar.</p>
+  <div class="card stack"><label>O teu nome<input id="nm" maxlength="16" autocomplete="nickname" value="${esc(store.get('nome',''))}"></label>
+  <div class="row"><label class="g">Código da sala<input id="cd" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(code)}"></label><button class="g" id="jn" style="align-self:end">Entrar</button></div>
+  <div class="row"><button class="g y" id="mk">Criar sala</button><button class="g b" id="so">Jogar sozinho</button></div></div>
+  <p>Cada erro ou "Passar" dá-te mais som. Em sala, quanto menos precisares de ouvir, mais pontos ganhas, e o primeiro a acertar leva mais 100. No iPhone, desliga o modo silêncio.</p></div>
+  ${disc('Som da Cave','mixtape nº 1').replace('<button','<div aria-hidden="true"').replace('</button>','</div>').replace(/ aria-label="[^"]*"/,'').replaceAll('<path','<path stroke="#ffd93b"')}</div>`;
+  const name=()=>{const n=$('#nm').value.trim();if(!n){toast('Escreve primeiro o teu nome.');$('#nm').focus();return}store.set('nome',n);return n};
+  $('#so').onclick=solo;$('#mk').onclick=()=>{const n=name();if(n)hostRoom(n)};
+  $('#jn').onclick=()=>{const c=$('#cd').value.trim().toUpperCase(),n=name();if(!n)return;if(!/^[A-Z]{4}$/.test(c))return toast('O código tem 4 letras.');joinRoom(c,n)};
+  $('#cd').onkeydown=e=>{if(e.key==='Enter')$('#jn').click()};
+}
+let sure=0;$('#home').onclick=()=>{if(N&&Date.now()-sure>4000){sure=Date.now();return toast('Carrega outra vez para sair da sala.')}leave();home()};
+const fromHash=()=>{const h=location.hash.slice(1).toUpperCase();return/^[A-Z]{4}$/.test(h)?h:''};
+addEventListener('pagehide',()=>N?.peer.destroy());
+addEventListener('hashchange',()=>{if(!N&&!G&&fromHash())home(fromHash())});
+home(fromHash());
+}
+</script>
+</body>
+</html>
