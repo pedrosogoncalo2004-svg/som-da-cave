@@ -51,7 +51,7 @@ button.disc:active:not(:disabled){transform:scale(.985);box-shadow:inset 0 5px 1
 .seg .full::before{transform:none}.seg .go::before{animation:f var(--t) linear both}@keyframes f{from{transform:scaleX(0)}to{transform:none}}
 .keys{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}.keys button{border-color:#000;min-height:60px;border-radius:30px;box-shadow:inset 0 2px 0 #ffffffa6,0 5px 0 #000;font-size:17px;padding:0 10px}.keys .b{background:#d9d5cf}
 .keys button:active:not(:disabled){box-shadow:inset 0 2px 0 #ffffffa6}
-/* capa do CD */
+.vol{display:flex;gap:12px;align-items:center;font-size:15px;grid-column:1/-1}.vol input{flex:1;border:0;padding:0;background:none;min-height:36px;accent-color:var(--y);cursor:pointer}
 .inlay{position:relative;background:var(--w);border-radius:6px;padding:clamp(18px,2.6vw,30px);box-shadow:0 0 0 1px #0001,10px 12px 0 var(--od)}
 .inlay::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;background:var(--k);border-radius:6px 0 0 6px}
 .inlay{padding-left:calc(clamp(18px,2.6vw,30px) + 9px)}
@@ -70,7 +70,7 @@ button.disc:active:not(:disabled){transform:scale(.985);box-shadow:inset 0 5px 1
 #opts{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:5;margin:0;padding:6px;list-style:none;background:#fff;border:3px solid var(--k);border-radius:14px;max-height:330px;overflow:auto;box-shadow:0 12px 0 #17110e2b}
 #opts li{padding:10px;border-radius:8px;cursor:pointer;line-height:1.25;font-weight:700}#opts li small{display:block;color:var(--m);font-size:14px;font-weight:500}
 #opts li[aria-selected=true],#opts li:hover{background:var(--y)}
-#after{grid-template-columns:minmax(0,1fr) auto;align-items:end;padding-bottom:18px}
+#after{padding-bottom:18px}
 #after h2{font:400 clamp(32px,4.4vw,54px)/1 "Permanent Marker",cursive;letter-spacing:0;margin:10px 0 8px}
 .stamp{display:inline-block;padding:4px 14px;border-radius:6px;font-weight:900;font-stretch:125%;background:var(--k);color:var(--w);transform:rotate(-2deg);animation:pop .35s both}.stamp.ok{background:var(--g)}
 .pl li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1.5px solid #17110e24;font-weight:700}
@@ -132,24 +132,24 @@ async function load(id){
   const raw=await r.arrayBuffer();unlock();
   return{buf:await ctx.decodeAudioData(raw),cover:d.album?.cover_big||''};
 }
-function stop(){clearTimeout(endT);try{src?.stop()}catch{}src=null;cancelAnimationFrame(raf);document.querySelectorAll('.eq i').forEach(b=>b.style.transform='');document.querySelectorAll('.seg .go').forEach(b=>b.classList.remove('go'));$('.play .disc')?.classList.remove('on')}
+function stop(){clearTimeout(endT);try{src?.stop()}catch{}src=null;cancelAnimationFrame(raf);document.querySelectorAll('.eq i').forEach(b=>b.style.transform='');document.querySelectorAll('.seg .go').forEach(b=>b.classList.remove('go'));$('.play .disc')?.classList.remove('on');lab()}
 function eq(){const d=new Uint8Array(an.frequencyBinCount),b=[...document.querySelectorAll('.eq i')];const f=()=>{an.getByteFrequencyData(d);b.forEach((x,i)=>x.style.transform=`scaleY(${Math.max(.06,d[1+Math.round(i**1.55)]/255)})`);raf=requestAnimationFrame(f)};f()}
 async function play(sec){
   if(!G?.buf)return;stop();unlock();await ctx.resume();
-  const g=ctx.createGain(),t=ctx.currentTime+.03;src=ctx.createBufferSource();src.buffer=G.buf;an=ctx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.6;src.connect(g).connect(an).connect(ctx.destination);
+  const g=ctx.createGain(),t=ctx.currentTime+.03;src=ctx.createBufferSource();src.buffer=G.buf;an=ctx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.6;src.connect(g).connect(an).connect(vol());
   g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+sec-.01);g.gain.linearRampToValueAtTime(0,t+sec);
-  src.start(t,0,sec);$('.play .disc')?.classList.add('on');const sg=!G.done&&document.querySelectorAll('.seg i')[G.tries.length];if(sg){sg.style.setProperty('--t',sec+'s');sg.classList.add('go')}eq();endT=setTimeout(stop,sec*1000+60);
+  src.start(t,0,sec);$('.play .disc')?.classList.add('on');const sg=!G.done&&document.querySelectorAll('.seg i')[G.tries.length];if(sg){sg.style.setProperty('--t',sec+'s');sg.classList.add('go')}eq();lab();endT=setTimeout(stop,sec*1000+60);
 }
 
 /* ---------- ecrã de jogo ---------- */
-let G=null;
+let G=null,mg;const gv=()=>(store.get('vol',80)/100)**2,vol=()=>{if(!mg){mg=ctx.createGain();mg.gain.value=gv();mg.connect(ctx.destination)}return mg},VOL=()=>`<label class="vol">Volume<input type="range" id="vol" min="0" max="100" value="${store.get('vol',80)|0}"></label>`,lab=()=>{const b=$('#listen');if(b&&G?.buf)b.textContent=src?'Parar':G.done?'Ouvir outra vez':'Ouvir '+LBL[Math.min(G.tries.length,5)]};addEventListener('input',e=>{if(e.target.id==='vol'){store.set('vol',+e.target.value);if(ctx)vol().gain.value=gv()}});
 const EQ='<div class="eq" aria-hidden="true">'+'<i></i>'.repeat(14)+'</div>',SEG='<div class="seg" aria-hidden="true">'+'<i></i>'.repeat(6)+'</div>';
 const disc=(b,e,btn)=>btn?`<button class="disc" id="disc" aria-label="Ouvir excerto"><i></i><b>${b}</b><em>${e}</em></button>`:`<div class="disc" aria-hidden="true"><i></i><b>${b}</b><em>${e}</em></div>`;
 function start(id,opt={}){
   stop();const me=G={song:byId.get(id),tries:[],done:false,ok:false,...opt};
-  $('#how').innerHTML='';app.innerHTML=`<div class="two play"><div class="dev">${disc('faixa ???','a carregar…',1)}<div class="lcd"><div><span id="st">a carregar</span><span id="clock"></span></div><div><strong id="big">0,2 s</strong>${EQ}</div>${SEG}</div><div class="keys"><button class="y" id="listen">Ouvir</button><button class="b" id="skip">Passar</button></div></div>
+  $('#how').innerHTML='';app.innerHTML=`<div class="two play"><div class="dev">${disc('faixa ???','a carregar…',1)}<div class="lcd"><div><span id="st">a carregar</span><span id="clock"></span></div><div><strong id="big">0,2 s</strong>${EQ}</div>${SEG}</div><div class="keys"><button class="y" id="listen">Ouvir</button><button class="b" id="skip">Passar</button></div>${VOL()}</div>
   <div class="inlay stack"><div class="stack" id="after" hidden></div><div class="guess" id="guess"><input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="opts" aria-label="Escreve a música ou o artista" placeholder="Que música é esta?"><ul id="opts" role="listbox" hidden></ul></div><ol class="tries" id="tries"></ol><ul class="pl" id="board"></ul></div></div>`;
-  $('#disc').onclick=$('#listen').onclick=()=>me.fail?go():play(me.done?29:LIM[me.tries.length]);
+  $('#disc').onclick=$('#listen').onclick=()=>me.fail?go():src?stop():play(me.done?29:LIM[me.tries.length]);
   $('#skip').onclick=()=>attempt(null);search();draw();
   const go=async()=>{me.fail=false;draw();try{const r=opt.pre||await load(id);me.buf=r.buf;me.cover=r.cover}catch{me.fail=true;toast('A música não carregou. Toca no disco para tentar outra vez.')}if(G===me)draw()};go();
 }
@@ -178,7 +178,7 @@ function draw(){
   const v=LBL[Math.min(n,5)];$('#big').textContent=G.done?(G.ok?'BOA!':'FIM'):v;$('#st').textContent=G.fail?'erro':!G.buf?'a carregar':G.done?'a tocar':'tentativa '+(n+1);
   $('#disc em').textContent=G.fail?'tentar de novo':G.buf?'toca para ouvir':'a carregar…';
   $('#listen').textContent=G.fail?'Tentar de novo':!G.buf?'A carregar…':G.done?'Ouvir outra vez':'Ouvir '+v;$('#listen').disabled=!G.buf&&!G.fail;$('#skip').disabled=!G.buf||G.done;
-  $('#guess').hidden=G.done;
+  $('#guess').hidden=G.done;lab();
 }
 function finish(){
   G.done=true;draw();const s=G.song,a=$('#after');
@@ -188,7 +188,7 @@ function finish(){
 }
 
 /* ---------- a solo ---------- */
-const pick=ex=>{const p=SONGS.filter(s=>!ex.includes(s.id));return p[Math.random()*p.length|0]};
+const pick=ex=>{const p=SONGS.filter(s=>!ex.includes(s.id));const f=p.length?p:SONGS;return f[Math.random()*f.length|0]};
 function solo(){
   leave();const seen=store.get('vistas',[]),s=pick(seen);store.set('vistas',[...seen,s.id].slice(-200));
   const top=()=>{const r=store.get('seq',0);$('#top').textContent=`Sequência ${r} · Recorde ${store.get('rec',0)}`};top();
@@ -240,7 +240,7 @@ function scoreTry(id,d){
 }
 function allDone(){if(N?.host&&N.phase==='round'&&N.players.every(p=>p.fin||!p.on))endRound()}
 async function nextRound(){
-  const me=N;if(me.busy)return;me.busy=true;me.used??=[];let s,pre;
+  const me=N;if(me.busy)return;me.busy=true;me.used??=[];if(!me.r&&SONGS.length-me.used.length<me.cfg.rounds)me.used=[];let s,pre;
   for(let i=0;i<4&&!pre;i++){s=pick(me.used);me.used.push(s.id);try{pre=await load(s.id)}catch{}}
   if(N!==me)return;me.busy=false;if(!pre)return toast('O Deezer não respondeu. Tenta outra vez daqui a pouco.');
   me.r++;me.phase='round';me.pre=pre;me.song=s.id;me.until=Date.now()+me.cfg.secs*1000;me.players.forEach(p=>Object.assign(p,{used:0,fin:false,ok:false,got:0}));
@@ -275,8 +275,8 @@ function receive(m){
   if(m.phase==='result'&&N.shown!==m.r&&!G)return wait('Entras na próxima música…');
   if(m.phase==='result'&&N.shown===m.r&&N.ended!==m.r&&G){
     N.ended=m.r;clearInterval(N.tick);$('#clock').textContent='';finish();const last=m.r>=N.cfg.rounds;
-    $('#act').innerHTML=N.host?`<button class="g y" id="next">${last?'Ver resultado final':'Próxima música'}</button>`:'<p>À espera de quem criou a sala…</p>';
-    if(N.host)$('#next').onclick=e=>{e.target.disabled=true;hostNext();setTimeout(()=>{if(e.target.isConnected)e.target.disabled=false},9000)};
+    $('#act').innerHTML=N.host?`<button class="g y" id="next">${last?'Ver resultado final':'Próxima música'}</button>${last?'':'<button class="g b" id="fin">Acabar jogo</button>'}`:'<p>À espera de quem criou a sala…</p>';
+    if(N.host&&!last)$('#fin').onclick=()=>{N.phase='final';sync()};if(N.host)$('#next').onclick=e=>{e.target.disabled=true;hostNext();setTimeout(()=>{if(e.target.isConnected)e.target.disabled=false},9000)};
   }
   board();
 }
@@ -285,10 +285,10 @@ const li=(p,r)=>`<li class="${p.id===N.id?'me ':''}${p.on?'':'off'}"><span>${esc
 function board(){const b=$('#board');if(!b)return;const end=N.phase2==='result';b.innerHTML=rank().map(p=>li(p,`${end?(p.got?'+'+(p.got|0)+' · ':'')+(p.score|0)+' pts':p.ok?'acertou':p.fin?'terminou':'tentativa '+((p.used|0)+1)}`)).join('')}
 function lobby(){
   stop();G=null;$('#top').textContent='';const web=location.protocol.startsWith('http'),url=location.href.split('#')[0]+'#'+N.code,c=N.cfg;
-  const opt=(id,vals,v,u)=>`<select id="${id}">${vals.map(x=>`<option value="${x}" ${x===v?'selected':''}>${x} ${u}</option>`).join('')}</select>`;
+  const opt=(id,vals,v,u)=>`<select id="${id}">${vals.map(x=>`<option value="${x}" ${x===v?'selected':''}>${x===SONGS.length?'Todas ('+x+')':x+' '+u}</option>`).join('')}</select>`;
   $('#how').innerHTML='';app.innerHTML=`<div class="two"><div class="dev">${disc(esc(N.players[0].name),'criou a sala')}<div class="lcd"><div><span>código da sala</span></div><div class="code">${esc(N.code)}</div></div>${web?'<div class="keys" style="grid-template-columns:1fr"><button class="y" id="copy">Copiar link da sala</button></div>':''}</div>
   <div class="inlay stack"><h2>${N.players.length===1?'À espera do pessoal':N.players.length+' na cave'}</h2><ul class="pl">${N.players.map(p=>li(p,p.id==='host'?'criou a sala':'pronto')).join('')}</ul>
-  ${N.host?`<div class="row"><label class="g">Músicas${opt('rn',[5,10,15,20],c.rounds,'')}</label><label class="g">Tempo por música${opt('sc',[30,45,60,90],c.secs,'segundos')}</label></div><button class="y" id="go">Começar</button>`:`<p>${c.rounds|0} músicas, ${c.secs|0} segundos cada. À espera que comecem…</p>`}</div></div>`;
+  ${N.host?`<div class="row"><label class="g">Músicas${opt('rn',[5,10,20,50,100,SONGS.length],c.rounds,'')}</label><label class="g">Tempo por música${opt('sc',[30,45,60,90],c.secs,'segundos')}</label></div><button class="y" id="go">Começar</button>`:`<p>${c.rounds|0} músicas, ${c.secs|0} segundos cada. À espera que comecem…</p>`}</div></div>`;
   if(web)$('#copy').onclick=()=>navigator.clipboard.writeText(url).then(()=>toast('Link copiado.'),()=>toast(url));
   if(N.host){$('#rn').onchange=e=>{c.rounds=+e.target.value;sync()};$('#sc').onchange=e=>{c.secs=+e.target.value;sync()};$('#go').onclick=async e=>{e.target.disabled=true;e.target.textContent='A preparar…';await nextRound();if(e.target.isConnected){e.target.disabled=false;e.target.textContent='Começar'}}}
 }
