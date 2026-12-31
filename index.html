@@ -138,7 +138,7 @@ async function play(sec){
   if(!G?.buf)return;stop();unlock();await ctx.resume();
   const g=ctx.createGain(),t=ctx.currentTime+.03;src=ctx.createBufferSource();src.buffer=G.buf;an=ctx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.6;src.connect(g).connect(an).connect(vol());
   g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+sec-.01);g.gain.linearRampToValueAtTime(0,t+sec);
-  src.start(t,0,sec);$('.play .disc')?.classList.add('on');const sg=!G.done&&document.querySelectorAll('.seg i')[G.tries.length];if(sg){sg.style.setProperty('--t',sec+'s');sg.classList.add('go')}eq();lab();endT=setTimeout(stop,sec*1000+60);
+  src.start(t,G.done?0:Math.max(0,Math.min(G.off,G.buf.duration-sec)),sec);$('.play .disc')?.classList.add('on');const sg=!G.done&&document.querySelectorAll('.seg i')[G.tries.length];if(sg){sg.style.setProperty('--t',sec+'s');sg.classList.add('go')}eq();lab();endT=setTimeout(stop,sec*1000+60);
 }
 
 /* ---------- ecrã de jogo ---------- */
@@ -146,7 +146,7 @@ let G=null,mg;const gv=()=>(store.get('vol',80)/100)**2,vol=()=>{if(!mg){mg=ctx.
 const EQ='<div class="eq" aria-hidden="true">'+'<i></i>'.repeat(14)+'</div>',SEG='<div class="seg" aria-hidden="true">'+'<i></i>'.repeat(6)+'</div>';
 const disc=(b,e,btn)=>btn?`<button class="disc" id="disc" aria-label="Ouvir excerto"><i></i><b>${b}</b><em>${e}</em></button>`:`<div class="disc" aria-hidden="true"><i></i><b>${b}</b><em>${e}</em></div>`;
 function start(id,opt={}){
-  stop();const me=G={song:byId.get(id),tries:[],done:false,ok:false,...opt};
+  stop();const me=G={song:byId.get(id),tries:[],done:false,ok:false,off:3+Math.random()*12,...opt};
   $('#how').innerHTML='';app.innerHTML=`<div class="two play"><div class="dev">${disc('faixa ???','a carregar…',1)}<div class="lcd"><div><span id="st">a carregar</span><span id="clock"></span></div><div><strong id="big">0,2 s</strong>${EQ}</div>${SEG}</div><div class="keys"><button class="y" id="listen">Ouvir</button><button class="b" id="skip">Passar</button></div>${VOL()}</div>
   <div class="inlay stack"><div class="stack" id="after" hidden></div><div class="guess" id="guess"><input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="opts" aria-label="Escreve a música ou o artista" placeholder="Que música é esta?"><ul id="opts" role="listbox" hidden></ul></div><ol class="tries" id="tries"></ol><ul class="pl" id="board"></ul></div></div>`;
   $('#disc').onclick=$('#listen').onclick=()=>me.fail?go():src?stop():play(me.done?29:LIM[me.tries.length]);
@@ -269,7 +269,7 @@ function receive(m){
   if(m.phase==='round'&&N.shown!==m.r){
     if(!byId.has(m.id))return toast('Tens uma lista de músicas diferente da sala. Recarrega a página.');
     N.r=N.shown=m.r;clearInterval(N.tick);const until=Date.now()+m.left,me=N;$('#top').textContent=`Música ${m.r|0} de ${N.cfg.rounds|0}`;
-    start(m.id,{room:true,pre:N.host?N.pre:null,onTry(g){const d={t:'try',r:me.r,used:g.tries.length,ok:g.ok};me.host?scoreTry('host',d):me.net.send(d)}});
+    start(m.id,{room:true,off:3+(m.id*7+m.r*5)%12,pre:N.host?N.pre:null,onTry(g){const d={t:'try',r:me.r,used:g.tries.length,ok:g.ok};me.host?scoreTry('host',d):me.net.send(d)}});
     const tk=()=>{if($('#clock'))$('#clock').textContent=Math.max(0,Math.ceil((until-Date.now())/1000))+' s'};tk();N.tick=setInterval(tk,250);
   }
   if(m.phase==='result'&&N.shown!==m.r&&!G)return wait('Entras na próxima música…');
